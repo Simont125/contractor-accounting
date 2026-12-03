@@ -966,7 +966,13 @@ function buildNewInvoiceRowsXml_(salaryRows, subtotal, tps, tvq, total, N) {
   // s25=sign-off label, s10=sign-off line
   var xml = '';
 
-  // Data rows
+  var rate = CONFIG.HOURLY_RATE;
+  var subtotalRow = 14 + N;
+  var tpsRow      = 15 + N;
+  var tvqRow      = 16 + N;
+  var totalRow    = 17 + N;
+
+  // Data rows — hours as numeric, amount as formula so Excel recalculates on edit
   salaryRows.forEach(function(row, i) {
     var r = 11 + i;
     var isOdd = (i % 2 === 0);
@@ -982,8 +988,8 @@ function buildNewInvoiceRowsXml_(salaryRows, subtotal, tps, tvq, total, N) {
     xml += '<c r="A' + r + '" s="1"/>';
     xml += '<c r="B' + r + '" s="' + sBtC + '" t="inlineStr"><is><t>' + dateStr + '</t></is></c>';
     xml += '<c r="C' + r + '" s="' + sBtC + '" t="inlineStr"><is><t>' + planeStr + '</t></is></c>';
-    xml += '<c r="D' + r + '" s="' + sD + '" t="inlineStr"><is><t>' + hours + '</t></is></c>';
-    xml += '<c r="E' + r + '" s="' + sE + '" t="inlineStr"><is><t>' + fmtMoney_(amount) + '</t></is></c>';
+    xml += '<c r="D' + r + '" s="' + sD + '"><v>' + hours + '</v></c>';
+    xml += '<c r="E' + r + '" s="' + sE + '"><f>D' + r + '*' + rate + '</f><v>' + amount + '</v></c>';
     xml += '</row>';
   });
 
@@ -999,19 +1005,18 @@ function buildNewInvoiceRowsXml_(salaryRows, subtotal, tps, tvq, total, N) {
   xml += '<c r="A' + sep + '" s="1"/><c r="B' + sep + '" s="19"/><c r="C' + sep + '" s="19"/><c r="D' + sep + '" s="19"/><c r="E' + sep + '" s="19"/>';
   xml += '</row>';
 
-  // Summary rows
-  function sumRow(offset, label, value, labelSty, valueSty) {
-    var r3 = 14 + N + offset;
+  // Summary rows — all formulas so they chain-recalculate
+  function sumRow(r3, label, formula, cachedVal, labelSty, valueSty) {
     xml += '<row r="' + r3 + '" ht="22" customHeight="1">';
     xml += '<c r="A' + r3 + '" s="1"/>';
     xml += '<c r="D' + r3 + '" s="' + labelSty + '" t="inlineStr"><is><t>' + label + '</t></is></c>';
-    xml += '<c r="E' + r3 + '" s="' + valueSty + '" t="inlineStr"><is><t>' + value + '</t></is></c>';
+    xml += '<c r="E' + r3 + '" s="' + valueSty + '"><f>' + formula + '</f><v>' + cachedVal + '</v></c>';
     xml += '</row>';
   }
-  sumRow(0, 'Subtotal',     fmtMoney_(subtotal), '20', '18');
-  sumRow(1, 'TPS (5%)',     fmtMoney_(tps),      '20', '18');
-  sumRow(2, 'TVQ (9.975%)', fmtMoney_(tvq),      '20', '18');
-  sumRow(3, 'TOTAL',        fmtMoney_(total),    '21', '22');
+  sumRow(subtotalRow, 'Subtotal',     'SUM(E11:E' + (10+N) + ')',              subtotal, '20', '18');
+  sumRow(tpsRow,      'TPS (5%)',     'E' + subtotalRow + '*0.05',             tps,      '20', '18');
+  sumRow(tvqRow,      'TVQ (9.975%)', 'E' + subtotalRow + '*0.09975',          tvq,      '20', '18');
+  sumRow(totalRow,    'TOTAL',        'E' + subtotalRow + '+E' + tpsRow + '+E' + tvqRow, total, '21', '22');
 
   // Empty row before footer
   var emptyR = 18 + N;
