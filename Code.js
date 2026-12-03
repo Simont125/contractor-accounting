@@ -1258,6 +1258,14 @@ function resetInvoiceMonth() {
   Logger.log('Cleared from INVOICES_GENERATED: ' + key);
 }
 
+function resetNovemberGenerated() {
+  const props = PropertiesService.getScriptProperties();
+  const gen = JSON.parse(props.getProperty('INVOICES_GENERATED') || '{}');
+  delete gen['2026-11|Innotech'];
+  props.setProperty('INVOICES_GENERATED', JSON.stringify(gen));
+  Logger.log('November 2026 cleared from INVOICES_GENERATED.');
+}
+
 function resetOctoberGenerated() {
   const props = PropertiesService.getScriptProperties();
   const gen = JSON.parse(props.getProperty('INVOICES_GENERATED') || '{}');
