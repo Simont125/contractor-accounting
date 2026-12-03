@@ -567,7 +567,7 @@ function findRowByDate(dateValue) {
 
 function appendNewRow(_, data) {
   const sheet = getSheet_();
-  sheet.appendRow([
+  const rowValues = [
     data.employer || CONFIG.EMPLOYER,
     data.date || '',
     data.plane || '',
@@ -579,7 +579,39 @@ function appendNewRow(_, data) {
     data.tvq || '',
     data.tip || '',
     data.description || ''
-  ]);
+  ];
+
+  const insertAt = findChronologicalInsertRow_(sheet, data.date);
+  if (insertAt) {
+    sheet.insertRowBefore(insertAt);
+    sheet.getRange(insertAt, 1, 1, rowValues.length).setValues([rowValues]);
+  } else {
+    sheet.appendRow(rowValues);
+  }
+}
+
+function findChronologicalInsertRow_(sheet, dateValue) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return null;
+
+  const target = normalizeDateKey(dateValue);
+  if (!target) return null;
+
+  const values = sheet.getRange(2, COL.DATE, lastRow - 1, 1).getValues();
+
+  for (let i = 0; i < values.length; i++) {
+    const cell = values[i][0];
+    if (!cell || isSummaryLabel(cell)) continue;
+    const existing = normalizeDateKey(cell);
+    if (existing && existing > target) return i + 2;
+  }
+
+  // All data rows are earlier — insert before the first summary row (if any)
+  for (let i = 0; i < values.length; i++) {
+    if (isSummaryLabel(values[i][0])) return i + 2;
+  }
+
+  return null; // fall back to appendRow
 }
 
 function mergeIntoExistingRow(_, row, data) {
