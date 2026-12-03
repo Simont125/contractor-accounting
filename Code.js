@@ -150,6 +150,21 @@ function rebuildSheet() {
     output.push(new Array(numCols).fill(''));
   });
 
+  // Ligne TOTAL ANNUEL — somme de toutes les lignes Net de l'année
+  const netSalaryRefs = [];
+  output.forEach((row, i) => {
+    if (String(row[COL.DATE - 1]).trim().toUpperCase() === 'NET') {
+      netSalaryRefs.push(columnToLetter(COL.SALARY) + (i + 2));
+    }
+  });
+  if (netSalaryRefs.length > 0) {
+    const totalRow = new Array(numCols).fill('');
+    totalRow[COL.DATE - 1] = 'Total';
+    totalRow[COL.SALARY - 1] = '=' + netSalaryRefs.join('+');
+    output.push(totalRow);
+    boldRows.push(output.length);
+  }
+
   sheet.getRange(2, 1, Math.max(lastRow - 1, output.length), numCols).clearContent();
   sheet.getRange(2, 1, output.length, numCols).setValues(output);
 
@@ -727,7 +742,7 @@ function removeSummaryRows() {
 
 function isSummaryLabel(value) {
   const v = String(value || '').trim().toUpperCase();
-  return v === 'TOTAL' || v === 'BRUT' || v === 'NET';
+  return v === 'TOTAL' || v === 'BRUT' || v === 'NET' || v === 'TOTAL ANNUEL';
 }
 
 function normalizeDateKey(value) {
