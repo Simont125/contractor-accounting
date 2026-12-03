@@ -1155,7 +1155,8 @@ function forceProcessReviewExpense() {
   const files = folder.getFiles();
   while (files.hasNext()) {
     const file = files.next();
-    if (file.getName() !== '07-2026 - subway 19.30.pdf') continue;
+    const name = file.getName();
+    if (name !== '07-2026 - subway 19.30.pdf' && name !== '11-2026, linge travail 723.16.pdf') continue;
 
     const extraction = analyzePdfWithOpenAI(file, 'EXPENSE');
     normalizeExtraction(extraction);
