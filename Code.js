@@ -206,6 +206,15 @@ function rebuildSheet() {
     totalBilledRow[COL.TVQ - 1] = '=' + billedTvqRefs.join('+');
     output.push(totalBilledRow);
     boldRows.push(output.length);
+
+    const billedRowNum = output.length + 1;
+    const paidRowNum = billedRowNum - 1;
+    const remitRow = new Array(numCols).fill('');
+    remitRow[COL.DATE - 1] = 'Taxes à remettre';
+    remitRow[COL.TPS - 1] = `=${columnToLetter(COL.TPS)}${billedRowNum}-${columnToLetter(COL.TPS)}${paidRowNum}`;
+    remitRow[COL.TVQ - 1] = `=${columnToLetter(COL.TVQ)}${billedRowNum}-${columnToLetter(COL.TVQ)}${paidRowNum}`;
+    output.push(remitRow);
+    boldRows.push(output.length);
   }
 
   sheet.getRange(2, 1, Math.max(lastRow - 1, output.length), numCols).clearContent();
@@ -785,7 +794,7 @@ function removeSummaryRows() {
 
 function isSummaryLabel(value) {
   const v = String(value || '').trim().toUpperCase();
-  return v === 'TOTAL' || v === 'BRUT' || v === 'NET' || v === 'TOTAL ANNUEL' || v === 'TOTAL BRUT' || v === 'TOTAL NET' || v === 'TOTAL TAXES' || v === 'TOTAL TAXES PAYÉES' || v === 'TAXES FACTURÉES' || v === 'TOTAL TAXES FACTURÉES';
+  return v === 'TOTAL' || v === 'BRUT' || v === 'NET' || v === 'TOTAL ANNUEL' || v === 'TOTAL BRUT' || v === 'TOTAL NET' || v === 'TOTAL TAXES' || v === 'TOTAL TAXES PAYÉES' || v === 'TAXES FACTURÉES' || v === 'TOTAL TAXES FACTURÉES' || v === 'TAXES À REMETTRE';
 }
 
 function normalizeDateKey(value) {
