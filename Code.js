@@ -110,7 +110,7 @@ function rebuildSheet() {
     const startRow = nextRow;
     nextRow += rows.length;
     const brutRowNum = nextRow;
-    nextRow += 2;
+    nextRow += 4;
     nextRow++;
     return { key, month, employer, rows, startRow, endRow: startRow + rows.length - 1, brutRowNum };
   });
@@ -135,7 +135,7 @@ function rebuildSheet() {
 
     const bRow = new Array(numCols).fill('');
     bRow[COL.DATE - 1] = 'Brut';
-    [COL.HOURS, COL.SALARY, COL.KM, COL.EXPENSE, COL.TPS, COL.TVQ, COL.TIP].forEach(col => {
+    [COL.HOURS, COL.SALARY, COL.KM, COL.EXPENSE, COL.TIP].forEach(col => {
       bRow[col - 1] = `=SUM(${columnToLetter(col)}${startRow}:${columnToLetter(col)}${endRow})`;
     });
     output.push(bRow);
@@ -145,6 +145,13 @@ function rebuildSheet() {
     nRow[COL.DATE - 1] = 'Net';
     nRow[COL.SALARY - 1] = `=${columnToLetter(COL.SALARY)}${brutRowNum}-${columnToLetter(COL.KM)}${brutRowNum}-${columnToLetter(COL.EXPENSE)}${brutRowNum}`;
     output.push(nRow);
+    boldRows.push(output.length);
+
+    const pRow = new Array(numCols).fill('');
+    pRow[COL.DATE - 1] = 'Taxes payées';
+    pRow[COL.TPS - 1] = `=SUM(${columnToLetter(COL.TPS)}${startRow}:${columnToLetter(COL.TPS)}${endRow})`;
+    pRow[COL.TVQ - 1] = `=SUM(${columnToLetter(COL.TVQ)}${startRow}:${columnToLetter(COL.TVQ)}${endRow})`;
+    output.push(pRow);
     boldRows.push(output.length);
 
     const fRow = new Array(numCols).fill('');
@@ -170,11 +177,11 @@ function rebuildSheet() {
       billedTpsRefs.push(columnToLetter(COL.TPS) + (i + 2));
       billedTvqRefs.push(columnToLetter(COL.TVQ) + (i + 2));
     }
-    if (label === 'BRUT') {
-      brutSalaryRefs.push(columnToLetter(COL.SALARY) + (i + 2));
+    if (label === 'TAXES PAYÉES') {
       tpsRefs.push(columnToLetter(COL.TPS) + (i + 2));
       tvqRefs.push(columnToLetter(COL.TVQ) + (i + 2));
     }
+    if (label === 'BRUT') brutSalaryRefs.push(columnToLetter(COL.SALARY) + (i + 2));
     if (label === 'NET')  netSalaryRefs.push(columnToLetter(COL.SALARY) + (i + 2));
   });
   if (brutSalaryRefs.length > 0) {
@@ -219,6 +226,7 @@ function rebuildSheet() {
 
   sheet.getRange(2, 1, Math.max(lastRow - 1, output.length), numCols).clearContent();
   sheet.getRange(2, 1, output.length, numCols).setValues(output);
+  sheet.getRange(2, COL.HOURS, output.length, COL.TIP - COL.HOURS + 1).setNumberFormat('0.00');
 
   boldRows.forEach(relRow => {
     sheet.getRange(1 + relRow, 1, 1, numCols).setFontWeight('bold');
@@ -794,7 +802,7 @@ function removeSummaryRows() {
 
 function isSummaryLabel(value) {
   const v = String(value || '').trim().toUpperCase();
-  return v === 'TOTAL' || v === 'BRUT' || v === 'NET' || v === 'TOTAL ANNUEL' || v === 'TOTAL BRUT' || v === 'TOTAL NET' || v === 'TOTAL TAXES' || v === 'TOTAL TAXES PAYÉES' || v === 'TAXES FACTURÉES' || v === 'TOTAL TAXES FACTURÉES' || v === 'TAXES À REMETTRE';
+  return v === 'TOTAL' || v === 'BRUT' || v === 'NET' || v === 'TOTAL ANNUEL' || v === 'TOTAL BRUT' || v === 'TOTAL NET' || v === 'TOTAL TAXES' || v === 'TOTAL TAXES PAYÉES' || v === 'TAXES FACTURÉES' || v === 'TOTAL TAXES FACTURÉES' || v === 'TAXES À REMETTRE' || v === 'TAXES PAYÉES';
 }
 
 function normalizeDateKey(value) {
