@@ -147,6 +147,13 @@ function rebuildSheet() {
     output.push(nRow);
     boldRows.push(output.length);
 
+    const fRow = new Array(numCols).fill('');
+    fRow[COL.DATE - 1] = 'Taxes facturées';
+    fRow[COL.TPS - 1] = `=${columnToLetter(COL.SALARY)}${brutRowNum}*0.05`;
+    fRow[COL.TVQ - 1] = `=${columnToLetter(COL.SALARY)}${brutRowNum}*0.09975`;
+    output.push(fRow);
+    boldRows.push(output.length);
+
     output.push(new Array(numCols).fill(''));
   });
 
@@ -155,8 +162,14 @@ function rebuildSheet() {
   const netSalaryRefs = [];
   const tpsRefs = [];
   const tvqRefs = [];
+  const billedTpsRefs = [];
+  const billedTvqRefs = [];
   output.forEach((row, i) => {
     const label = String(row[COL.DATE - 1]).trim().toUpperCase();
+    if (label === 'TAXES FACTURÉES') {
+      billedTpsRefs.push(columnToLetter(COL.TPS) + (i + 2));
+      billedTvqRefs.push(columnToLetter(COL.TVQ) + (i + 2));
+    }
     if (label === 'BRUT') {
       brutSalaryRefs.push(columnToLetter(COL.SALARY) + (i + 2));
       tpsRefs.push(columnToLetter(COL.TPS) + (i + 2));
@@ -180,10 +193,18 @@ function rebuildSheet() {
   }
   if (tpsRefs.length > 0) {
     const totalTaxRow = new Array(numCols).fill('');
-    totalTaxRow[COL.DATE - 1] = 'Total Taxes';
+    totalTaxRow[COL.DATE - 1] = 'Total Taxes payées';
     totalTaxRow[COL.TPS - 1] = '=' + tpsRefs.join('+');
     totalTaxRow[COL.TVQ - 1] = '=' + tvqRefs.join('+');
     output.push(totalTaxRow);
+    boldRows.push(output.length);
+  }
+  if (billedTpsRefs.length > 0) {
+    const totalBilledRow = new Array(numCols).fill('');
+    totalBilledRow[COL.DATE - 1] = 'Total Taxes facturées';
+    totalBilledRow[COL.TPS - 1] = '=' + billedTpsRefs.join('+');
+    totalBilledRow[COL.TVQ - 1] = '=' + billedTvqRefs.join('+');
+    output.push(totalBilledRow);
     boldRows.push(output.length);
   }
 
@@ -764,7 +785,7 @@ function removeSummaryRows() {
 
 function isSummaryLabel(value) {
   const v = String(value || '').trim().toUpperCase();
-  return v === 'TOTAL' || v === 'BRUT' || v === 'NET' || v === 'TOTAL ANNUEL' || v === 'TOTAL BRUT' || v === 'TOTAL NET' || v === 'TOTAL TAXES';
+  return v === 'TOTAL' || v === 'BRUT' || v === 'NET' || v === 'TOTAL ANNUEL' || v === 'TOTAL BRUT' || v === 'TOTAL NET' || v === 'TOTAL TAXES' || v === 'TOTAL TAXES PAYÉES' || v === 'TAXES FACTURÉES' || v === 'TOTAL TAXES FACTURÉES';
 }
 
 function normalizeDateKey(value) {
