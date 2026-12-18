@@ -153,9 +153,15 @@ function rebuildSheet() {
   // Lignes TOTAL ANNUEL — somme de tous les Brut et Net de l'année
   const brutSalaryRefs = [];
   const netSalaryRefs = [];
+  const tpsRefs = [];
+  const tvqRefs = [];
   output.forEach((row, i) => {
     const label = String(row[COL.DATE - 1]).trim().toUpperCase();
-    if (label === 'BRUT') brutSalaryRefs.push(columnToLetter(COL.SALARY) + (i + 2));
+    if (label === 'BRUT') {
+      brutSalaryRefs.push(columnToLetter(COL.SALARY) + (i + 2));
+      tpsRefs.push(columnToLetter(COL.TPS) + (i + 2));
+      tvqRefs.push(columnToLetter(COL.TVQ) + (i + 2));
+    }
     if (label === 'NET')  netSalaryRefs.push(columnToLetter(COL.SALARY) + (i + 2));
   });
   if (brutSalaryRefs.length > 0) {
@@ -170,6 +176,14 @@ function rebuildSheet() {
     totalNetRow[COL.DATE - 1] = 'Total Net';
     totalNetRow[COL.SALARY - 1] = '=' + netSalaryRefs.join('+');
     output.push(totalNetRow);
+    boldRows.push(output.length);
+  }
+  if (tpsRefs.length > 0) {
+    const totalTaxRow = new Array(numCols).fill('');
+    totalTaxRow[COL.DATE - 1] = 'Total Taxes';
+    totalTaxRow[COL.TPS - 1] = '=' + tpsRefs.join('+');
+    totalTaxRow[COL.TVQ - 1] = '=' + tvqRefs.join('+');
+    output.push(totalTaxRow);
     boldRows.push(output.length);
   }
 
@@ -750,7 +764,7 @@ function removeSummaryRows() {
 
 function isSummaryLabel(value) {
   const v = String(value || '').trim().toUpperCase();
-  return v === 'TOTAL' || v === 'BRUT' || v === 'NET' || v === 'TOTAL ANNUEL' || v === 'TOTAL BRUT' || v === 'TOTAL NET';
+  return v === 'TOTAL' || v === 'BRUT' || v === 'NET' || v === 'TOTAL ANNUEL' || v === 'TOTAL BRUT' || v === 'TOTAL NET' || v === 'TOTAL TAXES';
 }
 
 function normalizeDateKey(value) {
